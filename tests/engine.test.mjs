@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   newGame, tick, startCast, toggleGate, moveTo, dilemma, sensitivity,
-  biteTable, biteOf, priceOf, buyOrEquip, nextDay, evPlan,
+  biteTable, biteOf, priceOf, buyOrEquip, nextDay, evPlan, dilemmaLabels,
 } from '../game/src/engine.js';
 import { SPECIES, SPOTS, ORDERS_BY_DAY, speciesByName } from '../game/src/data.js';
 
@@ -40,6 +40,21 @@ test('reversal state order 1/2: HOLD 608.7c beats OPEN 551.5c', () => {
 test('sensitivity: eel fight 65% diff 7.1%, carp fight 75% diff 9.5%', () => {
   const [a, b] = sensitivity(newGame(7));
   near(a.diffPct, 7.1, 0.1); near(b.diffPct, 9.5, 0.1);
+});
+
+test('chip labels: hold is staying, flip pays the gate — never swapped', () => {
+  assert.deepEqual(dilemmaLabels(false),
+    { hold: 'HOLD THE WATER', flip: 'OPEN GATE B', flipNote: 'basin drains' });
+  assert.deepEqual(dilemmaLabels(true),
+    { hold: 'KEEP GATE B OPEN', flip: 'CLOSE GATE B', flipNote: 'basin refills' });
+  // With B open and settled, the no-cost plan keeps the deep-water table.
+  const s = newGame(7);
+  s.gates.B = true; s.depth.reed = 2.1; s.flow.reed = 1.0;
+  const d = dilemma(s);
+  assert.equal(d.hold.casts, 6);
+  near(d.hold.sequence[0].eel, 0.18, 1e-9);
+  assert.equal(d.open.casts, 5);
+  near(d.open.sequence.at(-1).carp, 0.22, 1e-9);
 });
 
 test('prices: carp 180c, Glass Eel 600c at Dusk (375 x1.6), bonus separate', () => {

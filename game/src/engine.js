@@ -154,6 +154,15 @@ export function dilemma(state) {
   return { hold, open, opts, need, diffPct: hi > 0 ? (Math.abs(open.ev - hold.ev) / hi) * 100 : 0, gateOpen: state.gates.B };
 }
 
+// Chip labels: `hold` is staying exactly as the water is (no gate cost),
+// `open` in dilemma() is flipping Gate B (10 s at the gate). When B is
+// already open, staying means KEEP GATE B OPEN and flipping means CLOSE.
+export function dilemmaLabels(gateOpen) {
+  return gateOpen
+    ? { hold: 'KEEP GATE B OPEN', flip: 'CLOSE GATE B', flipNote: 'basin refills' }
+    : { hold: 'HOLD THE WATER', flip: 'OPEN GATE B', flipNote: 'basin drains' };
+}
+
 // Sensitivity rows for the arithmetic panel: same plans, weaker fights.
 export function sensitivity(state) {
   const d = dilemma(state);

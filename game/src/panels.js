@@ -2,7 +2,7 @@
 // the 24-species atlas, the gear shop, help, the day audit and the
 // campaign end. Every number shown is recomputed from engine state.
 import { SPOTS, SPECIES, GEAR, DAYS, QUOTA_COINS, speciesByName, gearById } from './data.js';
-import { phaseName, dilemma, sensitivity, biteTable, priceOf, campaignResult, clamp } from './engine.js';
+import { phaseName, dilemma, dilemmaLabels, sensitivity, biteTable, priceOf, campaignResult, clamp } from './engine.js';
 
 const INK = '#f3ead2', DIM = '#b9c4b4', AMBER = '#f2b544', TEAL = '#39c2a5', RED = '#e4572e';
 const pct = (v, d = 0) => `${(v * 100).toFixed(d)}%`;
@@ -47,10 +47,11 @@ function evPanel(ctx, state, regions, H) {
     ];
     lines.forEach((l, i) => text(ctx, l, x + 18, 258 + i * 26, 15.5, i === lines.length - 1 ? DIM : INK, 'left', '600'));
   };
-  col(64, state.gates.B ? 'CLOSE GATE B' : 'HOLD THE WATER', d.hold, TEAL,
+  const labels = dilemmaLabels(state.gates.B);
+  col(64, labels.hold, d.hold, TEAL,
     'Shallow reeds: carp stay, eels stay rare.');
-  col(452, state.gates.B ? 'KEEP GATE B OPEN' : 'OPEN GATE B (10s)', d.open, AMBER,
-    'Mid-transfer snapshot first; basin drains.');
+  col(452, `${labels.flip} (10s)`, d.open, AMBER,
+    state.gates.B ? 'Mid-transfer snapshot first; basin refills.' : 'Mid-transfer snapshot first; basin drains.');
   // verdict + sensitivity + reversal
   panel(ctx, 840, 152, 376, 300, 'rgba(18,44,46,0.98)');
   text(ctx, 'HOW CLOSE IS IT?', 858, 178, 20, AMBER, 'left', '800');

@@ -52,7 +52,7 @@ function stageShot(name) {
     state.gates = { A: true, B: true, C: false };
     state.depth = { reservoir: 2.6, mill: 1.6, reed: 2.1, basin: 1.2 };
     state.flow = { reservoir: 0.5, mill: 1.5, reed: 1.0, basin: 0.2 };
-    state.coins = 980; state.earnedToday = 540; state.earnedTotal = 1410;
+    state.coins = 980; state.earnedToday = 958; state.earnedTotal = 1828;
     state.orders = [
       { species: 'Glass Eel', need: 1, bonus: 500, got: 0, done: false },
       { species: 'Copper Chub', need: 2, bonus: 320, got: 1, done: false },
@@ -69,17 +69,23 @@ function stageShot(name) {
     state.message = 'Gates A+B open: the race runs fast, carp migrate up, the basin starves.';
   } else if (name === 'audit') {
     state.day = 3; state.phaseIdx = 2; state.phaseLeft = 90; state.spot = 'reed';
-    state.coins = 1740; state.earnedTotal = 2980; state.earnedToday = 1120;
+    state.coins = 1740; state.earnedTotal = 4441; state.earnedToday = 3081;
     state.dayLedger = [
-      { day: 1, earned: 870, ordersDone: 2, caught: 6 },
-      { day: 2, earned: 990, ordersDone: 2, caught: 7 },
-      { day: 3, earned: 1120, ordersDone: 3, caught: 8 },
+      { day: 1, earned: 640, ordersDone: 2, caught: 6 },
+      { day: 2, earned: 720, ordersDone: 2, caught: 7 },
+      { day: 3, earned: 3081, ordersDone: 3, caught: 8 },
     ];
-    state.caughtBySpecies = { 'Basin Carp': 3, 'Glass Eel': 1, 'Coin Koi': 1, 'Mirror Trout': 2, 'Copper Chub': 2, 'Market Mullet': 3 };
+    state.caughtBySpecies = { 'Basin Carp': 3, 'Glass Eel': 1, 'Coin Koi': 1, 'Mirror Trout': 2, 'Copper Chub': 2, 'Market Mullet': 3, 'Raceway Grayling': 2, 'Marsh Tench': 2 };
+    // 8 fish, sales 1721c + order bonuses 460+380+520=1360c = 3081c today.
     state.log = [
       { species: 'Coin Koi', price: 544, phase: 'Dusk', day: 3, spot: 'basin' },
-      { species: 'Glass Eel', price: 600, phase: 'Dusk', day: 3, spot: 'reed' },
-      { species: 'Basin Carp', price: 180, phase: 'Dawn', day: 3, spot: 'reed' },
+      { species: 'Raceway Grayling', price: 336, phase: 'Dawn', day: 3, spot: 'mill' },
+      { species: 'Marsh Tench', price: 256, phase: 'Night', day: 3, spot: 'reed' },
+      { species: 'Raceway Grayling', price: 210, phase: 'Midday', day: 3, spot: 'mill' },
+      { species: 'Marsh Tench', price: 160, phase: 'Midday', day: 3, spot: 'reed' },
+      { species: 'Reed Rudd', price: 70, phase: 'Midday', day: 3, spot: 'reed' },
+      { species: 'Millrace Dace', price: 80, phase: 'Midday', day: 3, spot: 'mill' },
+      { species: 'Harbor Smelt', price: 65, phase: 'Midday', day: 3, spot: 'basin' },
     ];
     state.orders = [
       { species: 'Raceway Grayling', need: 2, bonus: 460, got: 2, done: true },

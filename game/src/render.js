@@ -3,7 +3,7 @@
 // and the HUD (orders, catch log, shop prices, EV dilemma chips).
 // Returns clickable regions for main.js; overlays live in panels.js.
 import { SPOTS, GATES, SPECIES, PHASES, PHASE_SECONDS, CAST_CYCLE_SECONDS, QUOTA_COINS, spotById, speciesByName } from './data.js';
-import { phaseName, castsLeft, dilemma, biteTable, priceOf, clamp, fightCue } from './engine.js';
+import { phaseName, castsLeft, dilemma, dilemmaLabels, biteTable, priceOf, clamp, fightCue } from './engine.js';
 import { drawOverlay } from './panels.js';
 
 export const W = 1280, H = 720;
@@ -185,13 +185,16 @@ function drawPool(ctx, state, spot, regions) {
     }
     ctx.restore();
   }
-  // spot label with live conditions — the spot x condition numbers
+  regions.push({ id: `spot:${spot.id}`, x, y: spot.bankY - 44, w, h: spot.bedY - spot.bankY + 44 });
+}
+
+function drawSpotLabel(ctx, state, spot) {
+  const x = spot.x, w = spot.w;
   const active = state.spot === spot.id;
   panel(ctx, x + 4, spot.bankY - 44, w - 8, 40, active ? 'rgba(20,60,52,0.95)' : 'rgba(16,38,40,0.82)');
   if (active) { ctx.strokeStyle = AMBER; ctx.lineWidth = 2.5; rr(ctx, x + 4, spot.bankY - 44, w - 8, 40, 10); ctx.stroke(); }
   text(ctx, spot.name.toUpperCase(), x + w / 2, spot.bankY - 32, 17, active ? AMBER : INK, 'center', '800');
-  text(ctx, `${state.depth[spot.id].toFixed(1)} m deep · flow ${flow.toFixed(1)} m/s · ${spot.temp}°C`, x + w / 2, spot.bankY - 13, 14, DIM, 'center');
-  regions.push({ id: `spot:${spot.id}`, x, y: spot.bankY - 44, w, h: spot.bedY - spot.bankY + 44 });
+  text(ctx, `${state.depth[spot.id].toFixed(1)} m deep · flow ${state.flow[spot.id].toFixed(1)} m/s · ${spot.temp}°C`, x + w / 2, spot.bankY - 13, 14, DIM, 'center');
 }
 
 function drawGate(ctx, state, gate, regions) {
@@ -230,9 +233,15 @@ function drawGate(ctx, state, gate, regions) {
   }
   ctx.restore();
   ctx.fillStyle = '#2c2620'; ctx.beginPath(); ctx.arc(cx, cy, 6, 0, 7); ctx.fill();
-  panel(ctx, x - 26, topY + 58, 88, 26, open ? 'rgba(14,70,60,0.95)' : 'rgba(60,44,16,0.95)');
-  text(ctx, `${gate.name} ${open ? 'OPEN' : 'SHUT'}`, x + 18, topY + 71, 14, open ? '#8ff0d8' : AMBER, 'center', '800');
   regions.push({ id: `gate:${gate.id}`, x: x - 26, y: topY - 10, w: 88, h: 110 });
+}
+
+function drawGateLabel(ctx, state, gate) {
+  const open = state.gates[gate.id];
+  const left = spotById(gate.between[0]), right = spotById(gate.between[1]);
+  const topY = Math.min(left.bankY, right.bankY) - 6;
+  panel(ctx, gate.x - 26, topY + 58, 88, 26, open ? 'rgba(14,70,60,0.95)' : 'rgba(60,44,16,0.95)');
+  text(ctx, `${gate.name} ${open ? 'OPEN' : 'SHUT'}`, gate.x + 18, topY + 71, 14, open ? '#8ff0d8' : AMBER, 'center', '800');
 }
 
 function drawKeeper(ctx, state) {
@@ -376,7 +385,7 @@ function drawBottom(ctx, state, regions) {
   state.orders.forEach((o, i) => {
     const sp = speciesByName(o.species);
     drawFish(ctx, 364, y + 44 + i * 24, 44, sp, 1, o.done ? 0.45 : 1);
-    text(ctx, `${o.need}× ${o.species} ${o.got}/${o.need}${o.done ? ' ✓' : ''}`, 394, y + 44 + i * 24, 13.5, o.done ? TEAL : INK, 'left', o.done ? '800' : '600');
+    text(ctx, `${o.need}× ${o.species} ${o.got}/${o.need}`, 394, y + 44 + i * 24, 13.5, o.done ? TEAL : INK, 'left', o.done ? '800' : '600');
     text(ctx, `+${o.bonus}c`, 588, y + 44 + i * 24, 14, AMBER, 'right', '800');
   });
 
@@ -392,10 +401,11 @@ function drawBottom(ctx, state, regions) {
     text(ctx, 'fight success: carp 85% · eel 75%', x + 16, y + h - 15, 13, '#9fd8c9', 'left', '600');
   };
   const needTxt = d.need > 0 ? `needs ${d.need} carp` : 'carp order done';
-  chip(608, state.gates.B ? 'CLOSE GATE B' : 'HOLD THE WATER', d.hold,
+  const labels = dilemmaLabels(state.gates.B);
+  chip(608, labels.hold, d.hold,
     `carp ${Math.round((d.hold.sequence[0]?.carp ?? 0) * 100)}% · eel ${Math.round((d.hold.sequence[0]?.eel ?? 0) * 100)}% · ${needTxt}`, TEAL);
-  chip(944, state.gates.B ? 'KEEP GATE B OPEN' : 'OPEN GATE B', d.open,
-    `eel ${Math.round((d.open.sequence.at(-1)?.eel ?? 0) * 100)}% · carp ${Math.round((d.open.sequence.at(-1)?.carp ?? 0) * 100)}% · basin drains`, AMBER);
+  chip(944, labels.flip, d.open,
+    `eel ${Math.round((d.open.sequence.at(-1)?.eel ?? 0) * 100)}% · carp ${Math.round((d.open.sequence.at(-1)?.carp ?? 0) * 100)}% · ${labels.flipNote}`, AMBER);
 }
 
 export function draw(ctx, state) {
@@ -412,6 +422,9 @@ export function draw(ctx, state) {
     drawFish(ctx, fx, fy, 62, m.species, to.x > from.x ? 1 : -1, 0.9);
   }
   drawKeeper(ctx, state);
+  // Labels last: the keeper never covers a depth or gate state.
+  for (const spot of SPOTS) drawSpotLabel(ctx, state, spot);
+  for (const gate of GATES) drawGateLabel(ctx, state, gate);
   drawTopBar(ctx, state, regions);
   drawBottom(ctx, state, regions);
   if (state.overlay) drawOverlay(ctx, state, regions, { panel, text, rr, drawFish });
