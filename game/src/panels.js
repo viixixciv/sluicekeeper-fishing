@@ -49,7 +49,7 @@ function evPanel(ctx, state, regions, H) {
   };
   const labels = dilemmaLabels(state.gates.B);
   col(64, labels.hold, d.hold, TEAL,
-    'Shallow reeds: carp stay, eels stay rare.');
+    state.gates.B ? 'Deep reeds: eels stay, carp stay rare.' : 'Shallow reeds: carp stay, eels stay rare.');
   col(452, `${labels.flip} (10s)`, d.open, AMBER,
     state.gates.B ? 'Mid-transfer snapshot first; basin refills.' : 'Mid-transfer snapshot first; basin drains.');
   // verdict + sensitivity + reversal
@@ -57,7 +57,7 @@ function evPanel(ctx, state, regions, H) {
   text(ctx, 'HOW CLOSE IS IT?', 858, 178, 20, AMBER, 'left', '800');
   text(ctx, `difference ${d.diffPct.toFixed(1)}% of the better EV`, 858, 212, 17, '#fff', 'left', '800');
   text(ctx, 'Inside 10% the choice is a real dilemma:', 858, 242, 15, INK);
-  text(ctx, 'open for eel money, hold for the order.', 858, 266, 15, INK);
+  text(ctx, state.gates.B ? 'keep open for eels, close for the order.' : 'open for eel money, hold for the order.', 858, 266, 15, INK);
   text(ctx, 'Assumptions on the chips: fight success', 858, 300, 15, DIM);
   text(ctx, 'carp 85% · eel 75% (average keeper).', 858, 324, 15, DIM);
   text(ctx, 'Sensitivity — weaker fights:', 858, 358, 15.5, TEAL, 'left', '800');
@@ -67,7 +67,9 @@ function evPanel(ctx, state, regions, H) {
   });
   text(ctx, d.need >= 2 ? 'Catch one carp first (order 1/2) and' : 'With the order nearly done, protecting',
     858, 440, 14.5, AMBER, 'left', '700');
-  text(ctx, d.need >= 2 ? 'HOLD wins outright — the choice flips.' : 'it beats chasing eels.',
+  text(ctx, d.need >= 2
+    ? (state.gates.B ? 'CLOSE wins outright — the choice flips.' : 'HOLD wins outright — the choice flips.')
+    : 'it beats chasing eels.',
     858, 462, 14.5, AMBER, 'left', '700');
   // orders strip under the arithmetic
   text(ctx, `ORDERS TODAY:`, 64, 482, 16, AMBER, 'left', '800');

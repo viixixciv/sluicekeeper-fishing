@@ -385,7 +385,16 @@ function drawBottom(ctx, state, regions) {
   state.orders.forEach((o, i) => {
     const sp = speciesByName(o.species);
     drawFish(ctx, 364, y + 44 + i * 24, 44, sp, 1, o.done ? 0.45 : 1);
-    text(ctx, `${o.need}× ${o.species} ${o.got}/${o.need}`, 394, y + 44 + i * 24, 13.5, o.done ? TEAL : INK, 'left', o.done ? '800' : '600');
+    // Shrink long species names so the progress count never runs under
+    // the bonus column (Raceway Grayling at 13.5px collided with +460c).
+    const label = `${o.need}× ${o.species} ${o.got}/${o.need}`;
+    let size = 13.5;
+    ctx.font = `${o.done ? '800' : '600'} ${size}px system-ui, sans-serif`;
+    while (ctx.measureText(label).width > 140 && size > 10.5) {
+      size -= 0.5;
+      ctx.font = `${o.done ? '800' : '600'} ${size}px system-ui, sans-serif`;
+    }
+    text(ctx, label, 394, y + 44 + i * 24, size, o.done ? TEAL : INK, 'left', o.done ? '800' : '600');
     text(ctx, `+${o.bonus}c`, 588, y + 44 + i * 24, 14, AMBER, 'right', '800');
   });
 
