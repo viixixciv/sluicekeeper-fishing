@@ -233,7 +233,10 @@ function tablePanel(ctx, state, regions, H) {
     `${phase} · depth ${state.depth[spot.id].toFixed(1)} m · flow ${state.flow[spot.id].toFixed(1)} m/s · ${spot.temp}°C · bite % per cast at this depth/flow/phase`);
   const rows = biteTable(spot.id, phase, state.depth[spot.id], state.flow[spot.id], state.gates, state.gear);
   const total = rows.reduce((a, r) => a + r.bite, 0);
-  rows.slice(0, 8).forEach((r, i) => {
+  const shown = rows.slice(0, 8);
+  const shownTotal = shown.reduce((a, r) => a + r.bite, 0);
+  const restCount = rows.length - shown.length;
+  shown.forEach((r, i) => {
     const y = 196 + i * 40;
     drawFish(ctx, 150, y, 92, r.species, 1, 1);
     text(ctx, r.species.name, 220, y, 18, INK, 'left', '800');
@@ -243,7 +246,10 @@ function tablePanel(ctx, state, regions, H) {
     ctx.fillStyle = TEAL; H.rr(ctx, 820, y - 10, 300 * clamp(r.bite / 0.25, 0, 1), 20, 8); ctx.fill();
     text(ctx, pct(r.bite, 1), 1140, y, 18, '#fff', 'left', '800');
   });
-  text(ctx, `Any fish: ${pct(total, 0)} per cast · empty water ${pct(1 - total, 0)} · move the water and this table moves with it.`,
+  const restNote = restCount > 0
+    ? `top ${shown.length} of ${rows.length} shown = ${pct(shownTotal, 1)} · +${restCount} more species ${pct(total - shownTotal, 1)} · `
+    : '';
+  text(ctx, `${restNote}Any fish: ${pct(total, 0)} per cast · empty water ${pct(1 - total, 0)} · move water, table moves.`,
     64, 530 - 14, 16, AMBER, 'left', '700');
   regions.push({ id: 'close', x: 36, y: 70, w: 1208, h: 466 });
 }

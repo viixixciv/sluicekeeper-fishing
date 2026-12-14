@@ -143,3 +143,25 @@ test('move costs time, shop buys and equips, evPlan DP sanity', () => {
   const p = evPlan([{ carp: 1, eel: 0 }], { carpPrice: 180, eelPrice: 600, fightCarp: 1, fightEel: 1, need: 1, bonus: 420 });
   near(p.ev, 600, 1e-9); near(p.pOrder, 1, 1e-9);
 });
+
+test('bite-table footer accounts for hidden rows (N>8) and stays plain (N<=8)', async () => {
+  const { drawOverlay } = await import('../game/src/panels.js');
+  const footerOf = (mutate) => {
+    const s = newGame(7); s.overlay = 'table'; mutate(s);
+    const texts = [];
+    const ctx = { fillRect() {}, fill() {}, set fillStyle(v) {} };
+    const H = { panel() {}, rr() {}, drawFish() {}, text: (c, str) => texts.push(str) };
+    drawOverlay(ctx, s, [], H);
+    return texts.find((t) => t.includes('Any fish:'));
+  };
+  // Screenshot-3 staging: 17 rows, top-8 50.86% + 9 more 3.10% = 53.95% total.
+  const wide = footerOf((s) => {
+    s.spot = 'mill'; s.phaseIdx = 1; s.depth.mill = 1.6; s.flow.mill = 1.5;
+    s.gates = { A: true, B: true, C: false };
+  });
+  assert.match(wide, /top 8 of 17 shown = 50\.9% · \+9 more species 3\.1% · Any fish: 54% per cast/);
+  // Closed gates at Reed: 6 rows, everything shown, no truncation note.
+  const narrow = footerOf(() => {});
+  assert.match(narrow, /^Any fish: 55% per cast/);
+  assert.doesNotMatch(narrow, /more species|shown =/);
+});
